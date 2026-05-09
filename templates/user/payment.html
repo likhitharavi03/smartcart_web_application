@@ -1,0 +1,70 @@
+{% extends "base1.html" %}
+
+{% block title %}Payment | SMARTCART{% endblock %}
+
+{% block content %}
+
+<div class="center-box">
+    <div class="card">
+
+        <h2 style="text-align:center; margin-bottom:20px;">
+            Complete Your Payment
+        </h2>
+
+        <p style="font-size:18px; text-align:center; margin-bottom:25px;">
+            Total Amount: <strong>₹{{ amount }}</strong>
+        </p>
+
+        <center>
+            <button id="rzp-button" class="btn btn-primary">
+                Pay Now
+            </button>
+        </center>
+
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+var options = {
+    "key": "{{ key_id }}",
+
+    // ✅ IMPORTANT: amount must be integer (paise)
+    "amount": "{{ (amount * 100) | int }}",
+
+    "currency": "INR",
+    "name": "SmartCart",
+    "description": "Order Payment",
+    "order_id": "{{ order_id }}",
+
+    "handler": function (response) {
+
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/verify-payment";
+
+        form.innerHTML = `
+            <input type="hidden" name="razorpay_payment_id" value="${response.razorpay_payment_id}">
+            <input type="hidden" name="razorpay_order_id" value="${response.razorpay_order_id}">
+            <input type="hidden" name="razorpay_signature" value="${response.razorpay_signature}">
+        `;
+
+        document.body.appendChild(form);
+        form.submit();
+    },
+
+    "theme": {
+        "color": "#10B981"
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById('rzp-button').onclick = function(e){
+    rzp.open();
+    e.preventDefault();
+};
+</script>
+
+{% endblock %}
